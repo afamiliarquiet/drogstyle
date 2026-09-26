@@ -11,6 +11,7 @@ import eu.pb4.stylednicknames.config.ConfigManager;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.DefaultPermissions;
+import net.minecraft.scoreboard.TeamColor;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,6 +20,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 import net.minecraft.util.Formatting;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -150,7 +152,7 @@ public class DrogstyleCommands {
 		dispatcher.register(
 			CommandManager.literal("color")
 				.then(CommandManager.argument("color", StringArgumentType.greedyString())
-					.suggests((c, s) -> CommandSource.suggestMatching(Formatting.getNames(true, false), s))
+					.suggests((c, s) -> CommandSource.suggestMatching(Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()), s)) // really oughtta change this up before it gets drowned in debt. but y'know. iriporting for now, maybe later nice porting
 					.executes((c) -> execute(c, "color", DrogstyleCommands::setColor)))
 				.executes((c) -> execute(c, null, DrogstyleCommands::setColor)));
 		dispatcher.register(

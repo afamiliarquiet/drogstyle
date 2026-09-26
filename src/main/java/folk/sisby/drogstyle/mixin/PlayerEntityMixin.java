@@ -4,6 +4,7 @@ import com.unascribed.drogtor.DrogtorPlayer;
 import eu.pb4.stylednicknames.NicknameHolder;
 import folk.sisby.drogstyle.DrogstylePlayer;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.scoreboard.TeamColor;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
@@ -74,7 +75,10 @@ public class PlayerEntityMixin implements DrogtorPlayer, DrogstylePlayer {
 	public @Nullable Formatting drogtor$getNameColor() {
 		TextColor color = drogstyle$getNameColor();
 		if (color == null) return null;
-		return Formatting.byName(color.getName());
+		// getting a little bit silly with it. fine enough for a modfest iriport i suppose, but probably a little slippery
+		TeamColor teamColor = TeamColor.byName(color.getName());
+		if (teamColor == null) return null;
+		return  Formatting.values()[teamColor.ordinal()];
 	}
 
 	@Override
