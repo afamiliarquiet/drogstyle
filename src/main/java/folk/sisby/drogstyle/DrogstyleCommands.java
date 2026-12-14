@@ -9,7 +9,7 @@ import com.mojang.serialization.DataResult;
 import eu.pb4.stylednicknames.NicknameHolder;
 import eu.pb4.stylednicknames.config.ConfigManager;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.CommandSource;
+import net.minecraft.command.suggestion.SuggestionSource;
 import net.minecraft.command.DefaultPermissions;
 import net.minecraft.scoreboard.TeamColor;
 import net.minecraft.server.command.CommandManager;
@@ -39,7 +39,7 @@ public class DrogstyleCommands {
 			.filter(Objects::nonNull)
 			.map(Text::getString)
 			.collect(Collectors.toSet());
-		return CommandSource.suggestMatching(nicknames, builder);
+		return SuggestionSource.suggestMatching(nicknames, builder);
 	};
 
 	private static int setNick(ServerPlayerEntity player, DrogstylePlayer drogstylePlayer, String nick, Consumer<Text> feedback) {
@@ -152,7 +152,7 @@ public class DrogstyleCommands {
 		dispatcher.register(
 			CommandManager.literal("color")
 				.then(CommandManager.argument("color", StringArgumentType.greedyString())
-					.suggests((c, s) -> CommandSource.suggestMatching(Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()), s)) // really oughtta change this up before it gets drowned in debt. but y'know. iriporting for now, maybe later nice porting
+					.suggests((c, s) -> SuggestionSource.suggestMatching(Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()), s)) // really oughtta change this up before it gets drowned in debt. but y'know. iriporting for now, maybe later nice porting
 					.executes((c) -> execute(c, "color", DrogstyleCommands::setColor)))
 				.executes((c) -> execute(c, null, DrogstyleCommands::setColor)));
 		dispatcher.register(
@@ -167,7 +167,7 @@ public class DrogstyleCommands {
 						.executes(DrogstyleCommands::username)
 					))
 				.then(CommandManager.literal("reload")
-					.requires(src -> src.getPermissions().hasPermission(DefaultPermissions.ADMINS))
+					.requires(src -> src.permissions().hasPermission(DefaultPermissions.ADMINS))
 					.executes(DrogstyleCommands::reloadConfig))
 		);
 	}
