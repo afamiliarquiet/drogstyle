@@ -2,13 +2,16 @@ package folk.sisby.drogstyle;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.serialization.DataResult;
 import eu.pb4.stylednicknames.NicknameHolder;
 import eu.pb4.stylednicknames.config.ConfigManager;
+import net.minecraft.command.argument.StringArgument;
 import net.minecraft.command.CommandRegistryAccess;
+import net.minecraft.command.permission.DefaultPermissionChecks;
 import net.minecraft.command.suggestion.SuggestionSource;
 import net.minecraft.command.DefaultPermissions;
 import net.minecraft.scoreboard.TeamColor;
@@ -121,7 +124,7 @@ public class DrogstyleCommands {
 	}
 
 	private static int username(CommandContext<ServerCommandSource> context) {
-		String nickname = StringArgumentType.getString(context, "nickname");
+		String nickname = StringArgument.getString(context, "nickname");
 		List<ServerPlayerEntity> players = context.getSource().getServer().getPlayerManager().getPlayerList();
 		Map<ServerPlayerEntity, MutableText> foundPlayers = new HashMap<>();
 		for (ServerPlayerEntity player : players) {
@@ -147,27 +150,27 @@ public class DrogstyleCommands {
 	public static void registerCommands(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {
 		dispatcher.register(
 			CommandManager.literal("nick")
-				.then(CommandManager.argument("nick", StringArgumentType.greedyString())
+				.then(CommandManager.argument("nick", StringArgument.greedy())
 					.executes((c) -> execute(c, "nick", DrogstyleCommands::setNick))).executes((c) -> execute(c, null, DrogstyleCommands::setNick)));
 		dispatcher.register(
 			CommandManager.literal("color")
-				.then(CommandManager.argument("color", StringArgumentType.greedyString())
+				.then(CommandManager.argument("color", StringArgument.greedy())
 					.suggests((c, s) -> SuggestionSource.suggestMatching(Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()), s)) // really oughtta change this up before it gets drowned in debt. but y'know. iriporting for now, maybe later nice porting
 					.executes((c) -> execute(c, "color", DrogstyleCommands::setColor)))
 				.executes((c) -> execute(c, null, DrogstyleCommands::setColor)));
 		dispatcher.register(
 			CommandManager.literal("bio")
-				.then(CommandManager.argument("bio", StringArgumentType.greedyString())
+				.then(CommandManager.argument("bio", StringArgument.greedy())
 					.executes((c) -> execute(c, "bio", DrogstyleCommands::setBio)))
 				.executes((c) -> execute(c, null, DrogstyleCommands::setBio)));
 		dispatcher.register(
 			CommandManager.literal("drogstyle")
 				.then(CommandManager.literal("username")
-					.then(CommandManager.argument("nickname", StringArgumentType.greedyString()).suggests(NICKNAME_PROVIDER)
+					.then(CommandManager.argument("nickname", StringArgument.greedy()).suggests(NICKNAME_PROVIDER)
 						.executes(DrogstyleCommands::username)
 					))
 				.then(CommandManager.literal("reload")
-					.requires(src -> src.permissions().hasPermission(DefaultPermissions.ADMINS))
+					.requires(CommandManager.requirePermissionLevel(DefaultPermissionChecks.ADMINS))
 					.executes(DrogstyleCommands::reloadConfig))
 		);
 	}
