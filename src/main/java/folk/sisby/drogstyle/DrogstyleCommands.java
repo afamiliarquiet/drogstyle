@@ -12,6 +12,7 @@ import eu.pb4.stylednicknames.config.ConfigManager;
 import net.minecraft.command.argument.StringArgument;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.permission.DefaultPermissionChecks;
+import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.command.suggestion.SuggestionSource;
 import net.minecraft.command.DefaultPermissions;
 import net.minecraft.scoreboard.TeamColor;
@@ -35,15 +36,24 @@ import java.util.stream.Collectors;
 
 public class DrogstyleCommands {
 	private static final Pattern ESCAPE_PATTERN = Pattern.compile("\\\\.");
-	private static final SuggestionProvider<ServerCommandSource> NICKNAME_PROVIDER = (source, builder) -> {
-		List<ServerPlayerEntity> players = source.getSource().getServer().getPlayerManager().getPlayerList();
-		Set<String> nicknames = players.stream()
-			.map(player -> NicknameHolder.of(player).styledNicknames$getOutput())
-			.filter(Objects::nonNull)
-			.map(Text::getString)
-			.collect(Collectors.toSet());
-		return SuggestionSource.suggestMatching(nicknames, builder);
-	};
+
+	public static final SuggestionProvider<ServerCommandSource> NICKNAME_PROVIDER = SuggestionProviders.getSuggestionProvider((server, source, builder) ->
+		{
+			List<ServerPlayerEntity> players = server.getPlayerManager().getPlayerList();
+			Set<String> nicknames = players.stream()
+				.map(player -> NicknameHolder.of(player).styledNicknames$getOutput())
+				.filter(Objects::nonNull)
+				.map(Text::getString)
+				.collect(Collectors.toSet());
+			return SuggestionSource.suggestMatching(nicknames, builder);
+		}
+	);
+
+	private static final SuggestionProvider<ServerCommandSource> COLOR_PROVIDER = SuggestionProviders.getSuggestionProvider((server, source, builder) ->
+		{
+			return SuggestionSource.suggestMatching(Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()), builder);
+		}
+	);
 
 	private static int setNick(ServerPlayerEntity player, DrogstylePlayer drogstylePlayer, String nick, Consumer<Text> feedback) {
 		Text oldDn = player.getDisplayName();
@@ -155,7 +165,10 @@ public class DrogstyleCommands {
 		dispatcher.register(
 			CommandManager.literal("color")
 				.then(CommandManager.argument("color", StringArgument.greedy())
-					.suggests((c, s) -> SuggestionSource.suggestMatching(Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()), s)) // really oughtta change this up before it gets drowned in debt. but y'know. iriporting for now, maybe later nice porting
+					// really oughtta change this up before it gets drowned in debt. but y'know. iriporting for now, maybe later nice porting
+					// haha hey so it got just a little drowned in debt teehee -jaevy Σβ:°P
+					//COLOR_PROVIDER
+					.suggests(COLOR_PROVIDER)
 					.executes((c) -> execute(c, "color", DrogstyleCommands::setColor)))
 				.executes((c) -> execute(c, null, DrogstyleCommands::setColor)));
 		dispatcher.register(
@@ -166,7 +179,8 @@ public class DrogstyleCommands {
 		dispatcher.register(
 			CommandManager.literal("drogstyle")
 				.then(CommandManager.literal("username")
-					.then(CommandManager.argument("nickname", StringArgument.greedy()).suggests(NICKNAME_PROVIDER)
+					.then(CommandManager.argument("nickname", StringArgument.greedy())
+						.suggests(NICKNAME_PROVIDER)
 						.executes(DrogstyleCommands::username)
 					))
 				.then(CommandManager.literal("reload")
