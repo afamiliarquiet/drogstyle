@@ -12,6 +12,7 @@ import eu.pb4.stylednicknames.config.ConfigManager;
 import net.minecraft.command.argument.StringArgument;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.permission.DefaultPermissionChecks;
+import net.minecraft.command.suggestion.LiteralSuggestionType;
 import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.command.suggestion.SuggestionSource;
 import net.minecraft.command.DefaultPermissions;
@@ -48,11 +49,9 @@ public class DrogstyleCommands {
 			return SuggestionSource.suggestMatching(nicknames, builder);
 		}
 	);
-
-	private static final SuggestionProvider<ServerCommandSource> COLOR_PROVIDER = SuggestionProviders.getSuggestionProvider((server, source, builder) ->
-		{
-			return SuggestionSource.suggestMatching(Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()), builder);
-		}
+	
+	private static final SuggestionProvider<ServerCommandSource> COLOR_PROVIDER = LiteralSuggestionType.provider(
+		Arrays.stream(TeamColor.values()).map(color -> color.name().toLowerCase()).toList().toArray(new String[0])
 	);
 
 	private static int setNick(ServerPlayerEntity player, DrogstylePlayer drogstylePlayer, String nick, Consumer<Text> feedback) {
