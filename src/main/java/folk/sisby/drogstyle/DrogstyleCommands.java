@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 public class DrogstyleCommands {
 	private static final Pattern ESCAPE_PATTERN = Pattern.compile("\\\\.");
 
-	public static final SuggestionProvider<ServerCommandSource> NICKNAME_PROVIDER = SuggestionProviders.getSuggestionProvider((server, source, builder) ->
+	private static final SuggestionProvider<ServerCommandSource> NICKNAME_PROVIDER = SuggestionProviders.getSuggestionProvider((server, source, builder) ->
 		{
 			List<ServerPlayerEntity> players = server.getPlayerManager().getPlayerList();
 			Set<String> nicknames = players.stream()
